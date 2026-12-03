@@ -13,7 +13,7 @@ require (
 	github.com/ca-risken/common/pkg/dlp v0.0.0-20261120163920-cc4108da70d5
 	github.com/ca-risken/common/pkg/grpc_client v0.0.0-20230501021335-ebee0ac1038e
 	github.com/ca-risken/common/pkg/logging v0.0.0-20221119073224-9db027bda6f8
-	github.com/ca-risken/common/pkg/portscan v0.0.0-20261006055254-bc917fb62bcc
+	github.com/ca-risken/common/pkg/portscan v0.0.0-20261203055155-76d727f2e7fc
 	github.com/ca-risken/common/pkg/profiler v0.0.0-20221119073224-9db027bda6f8
 	github.com/ca-risken/common/pkg/sqs v0.0.0-20250723085534-daee3fbf0ba6
 	github.com/ca-risken/common/pkg/strings v0.0.0-20250616082029-e3cd176cfcdb
