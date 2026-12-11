@@ -1,6 +1,8 @@
 package common
 
 const (
+	TagPublicFacing = "public-facing"
+
 	// TagCVE
 	TagCVE = "cve"
 
