@@ -201,6 +201,7 @@ func (s *SqsHandler) getGCPDataSource(ctx context.Context, projectID, gcpID, goo
 func (s *SqsHandler) putFindings(ctx context.Context, projectID uint32, gcpProjectID string, assets []*assetFinding) error {
 	resources := []*finding.ResourceBatchForUpsert{}
 	findings := []*finding.FindingBatchForUpsert{}
+	var dlpFindings []*finding.FindingBatchForUpsert
 	for _, a := range assets {
 		score := scoreAsset(a)
 		if score == 0.0 {
@@ -253,6 +254,15 @@ func (s *SqsHandler) putFindings(ctx context.Context, projectID uint32, gcpProje
 		for _, t := range getAssetTags(a.Asset.AssetType, a.Asset.Name) {
 			tags = append(tags, &finding.FindingTagForBatch{Tag: riskenstr.TruncateString(t, 64, "")})
 		}
+		if a.Asset.AssetType == assetTypeBucket {
+			if isBucketPublic(a) {
+				tags = append(tags, &finding.FindingTagForBatch{Tag: common.TagPublicFacing})
+				for _, tag := range a.DlpScan.findingTags() {
+					tags = append(tags, &finding.FindingTagForBatch{Tag: tag})
+				}
+			}
+			dlpFindings = append(dlpFindings, f)
+		}
 		f.Tag = tags
 
 		r := getRecommend(a.Asset.AssetType)
@@ -272,6 +282,9 @@ func (s *SqsHandler) putFindings(ctx context.Context, projectID uint32, gcpProje
 		return err
 	}
 	if err := grpc_client.PutFindingBatch(ctx, s.findingClient, projectID, findings); err != nil {
+		return err
+	}
+	if err := s.removeStaleDLPFindingTags(ctx, projectID, dlpFindings); err != nil {
 		return err
 	}
 	s.logger.Infof(ctx, "putFindings(%d) succeeded", len(assets))
